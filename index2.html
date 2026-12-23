@@ -1,1 +1,382 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Адвент-календарь</title>
+<style>
+  :root {
+    --bg1: #161826;
+    --bg2: #23263a;
+    --card: #2c3049;
+    --card-open: #343a5c;
+    --accent: #ffcf6e;
+    --text: #f2f3ff;
+    --muted: #9aa0c3;
+  }
 
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #2b2f4a 0%, transparent 60%),
+      linear-gradient(160deg, var(--bg1), var(--bg2));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 14px 40px;
+    overflow-x: hidden;
+  }
+
+  /* Гирлянда */
+  .garland {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-around;
+    padding: 0 10px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .light {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 0;
+    background: #ffd97a;
+    box-shadow: 0 0 10px 2px #ffcf6e, 0 0 24px 6px #ffcf6e66;
+    animation: blink 2.2s infinite ease-in-out;
+  }
+  .light:nth-child(2n) { animation-delay: .4s; background: #ff9b6e; box-shadow: 0 0 10px 2px #ff9b6e, 0 0 24px 6px #ff9b6e66; }
+  .light:nth-child(3n) { animation-delay: .8s; background: #9be7ff; box-shadow: 0 0 10px 2px #9be7ff, 0 0 24px 6px #9be7ff66; }
+  .light:nth-child(4n) { animation-delay: 1.2s; }
+  .light:nth-child(5n) { animation-delay: 1.6s; }
+
+  @keyframes blink {
+    0%, 100% { opacity: .45; transform: scale(.9); }
+    50% { opacity: 1; transform: scale(1.15); }
+  }
+
+  /* Снежинки */
+  .snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .snow span {
+    position: absolute;
+    top: -10px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #ffffffaa;
+    filter: blur(.3px);
+    animation: fall linear infinite;
+  }
+
+  @keyframes fall {
+    0%   { transform: translateY(-10px) translateX(0); opacity: 0; }
+    10%  { opacity: .9; }
+    100% { transform: translateY(105vh) translateX(20px); opacity: 0; }
+  }
+
+  header {
+    text-align: center;
+    margin: 18px 0 14px;
+    position: relative;
+    z-index: 2;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 26px;
+    letter-spacing: .5px;
+    font-weight: 800;
+  }
+
+  .subtitle {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 560px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .box {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 18px;
+    background: var(--card);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35), inset 0 0 0 1px #ffffff10;
+    transition: transform .25s ease, background .25s ease, box-shadow .25s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .box.opened {
+    background: var(--card-open);
+    box-shadow: 0 8px 28px rgba(0,0,0,.4), 0 0 0 1px #ffcf6e55, 0 0 22px #ffcf6e22;
+  }
+
+  .box.opened:active { transform: scale(.96); }
+
+  /* Номер-шарик */
+  .num {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 3;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ffd97a, #f0a93c);
+    color: #2a1e05;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+
+  .soon {
+    font-size: 12px;
+    color: var(--muted);
+    border: 1.5px dashed #ffffff30;
+    border-radius: 12px;
+    padding: 6px 10px;
+    letter-spacing: .3px;
+  }
+
+  .box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: reveal .45s ease both;
+    z-index: 2;
+  }
+
+  @keyframes reveal {
+    from { opacity: 0; transform: scale(1.06); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    line-height: 1.25;
+    color: #fff;
+    background: linear-gradient(to top, rgba(0,0,0,.65), transparent);
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+
+  .box.opened .caption { opacity: 1; }
+
+  /* Лайтбокс */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(8, 9, 16, .92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(6px);
+  }
+
+  .lightbox.show { display: flex; }
+
+  .lightbox img {
+    max-width: 100%;
+    max-height: 86vh;
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+    animation: pop .3s ease both;
+  }
+
+  @keyframes pop {
+    from { opacity: 0; transform: scale(.94); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .lightbox-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #ffffff22;
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+    border: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  @media (max-width: 420px) {
+    h1 { font-size: 22px; }
+    .grid { gap: 9px; }
+    .box { border-radius: 15px; }
+    .num { width: 22px; height: 22px; font-size: 11px; top: 6px; left: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="garland" id="garland"></div>
+
+<div class="snow" id="snow"></div>
+
+<header>
+  <h1 id="title">Адвент-календарь</h1>
+  <div class="subtitle" id="subtitle">9 дней до…</div>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxClose" aria-label="Закрыть">×</button>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<script>
+  // === НАСТРОЙКИ ===
+  const TITLE = "Адвент-календарь";   // Заголовок
+  const SUBTITLE = "9 дней до…";      // Подзаголовок (можно поменять на дату/событие)
+
+  // ✏️ Ежедневно меняйте opened: false -> true у нужного дня.
+  // caption — необязательная подпись к фото.
+  const days = [
+    { day: 1, img: "IMG_5776.jpeg", opened: true,  caption: "" },
+    { day: 2, img: "2.jpg",         opened: false, caption: "" },
+    { day: 3, img: "3.jpg",         opened: false, caption: "" },
+    { day: 4, img: "4.jpg",         opened: false, caption: "" },
+    { day: 5, img: "5.jpg",         opened: false, caption: "" },
+    { day: 6, img: "6.jpg",         opened: false, caption: "" },
+    { day: 7, img: "7.jpg",         opened: false, caption: "" },
+    { day: 8, img: "8.jpg",         opened: false, caption: "" },
+    { day: 9, img: "9.jpg",         opened: false, caption: "" }
+  ];
+
+  // === КОД ===
+  document.getElementById("title").textContent = TITLE;
+  document.getElementById("subtitle").textContent = SUBTITLE;
+
+  // Гирлянда: 11 лампочек
+  const garland = document.getElementById("garland");
+  for (let i = 0; i < 11; i++) {
+    const l = document.createElement("div");
+    l.className = "light";
+    garland.appendChild(l);
+  }
+
+  // Снег: 40 снежинок со случайными параметрами
+  const snow = document.getElementById("snow");
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement("span");
+    const size = 2 + Math.random() * 4;
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.width = size + "px";
+    s.style.height = size + "px";
+    s.style.animationDuration = (6 + Math.random() * 8) + "s";
+    s.style.animationDelay = (-Math.random() * 10) + "s";
+    s.style.opacity = 0.25 + Math.random() * 0.6;
+    snow.appendChild(s);
+  }
+
+  // Сетка календаря
+  const grid = document.getElementById("grid");
+  const lightbox = document.getElementById("lightbox");
+  const lightboxImg = document.getElementById("lightboxImg");
+
+  function openLightbox(src) {
+    lightboxImg.src = src;
+    lightbox.classList.add("show");
+  }
+
+  function closeLightbox() {
+    lightbox.classList.remove("show");
+    lightboxImg.src = "";
+  }
+
+  document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  days.forEach(d => {
+    const box = document.createElement("div");
+    box.className = "box" + (d.opened ? " opened" : "");
+
+    const num = document.createElement("div");
+    num.className = "num";
+    num.textContent = d.day;
+    box.appendChild(num);
+
+    if (d.opened) {
+      const img = document.createElement("img");
+      img.src = d.img;
+      img.alt = "День " + d.day;
+      img.onerror = () => {
+        img.remove();
+        const soon = document.createElement("div");
+        soon.className = "soon";
+        soon.textContent = "скоро…";
+        box.appendChild(soon);
+      };
+      img.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openLightbox(d.img);
+      });
+      box.appendChild(img);
+
+      if (d.caption) {
+        const cap = document.createElement("div");
+        cap.className = "caption";
+        cap.textContent = d.caption;
+        box.appendChild(cap);
+      }
+    } else {
+      const soon = document.createElement("div");
+      soon.className = "soon";
+      soon.textContent = "скоро…";
+      box.appendChild(soon);
+    }
+
+    grid.appendChild(box);
+  });
+</script>
+</body>
+</html>
