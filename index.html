@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Адвент-календарь</title>
+<style>
+  :root {
+    --bg1: #161826;
+    --bg2: #23263a;
+    --card: #2c3049;
+    --card-open: #343a5c;
+    --accent: #ffcf6e;
+    --text: #f2f3ff;
+    --muted: #9aa0c3;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #2b2f4a 0%, transparent 60%),
+      linear-gradient(160deg, var(--bg1), var(--bg2));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 14px 40px;
+  }
+
+  /* «Снежинки» на фоне */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20% 30%, #ffffff55 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 70% 15%, #ffffff44 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 40% 70%, #ffffff33 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 85% 60%, #ffffff44 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 10% 85%, #ffffff33 50%, transparent 51%);
+    opacity: .8;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 18px;
+    position: relative;
+    z-index: 1;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 26px;
+    letter-spacing: .5px;
+    font-weight: 700;
+  }
+
+  .subtitle {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    max-width: 560px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .box {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 18px;
+    background: var(--card);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35), inset 0 0 0 1px #ffffff10;
+    transition: transform .25s ease, background .25s ease;
+  }
+
+  .box.opened {
+    background: var(--card-open);
+    box-shadow: 0 8px 28px rgba(0,0,0,.4), 0 0 0 1px #ffcf6e55, 0 0 22px #ffcf6e22;
+  }
+
+  /* Номер-шарик */
+  .num {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 3;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ffd97a, #f0a93c);
+    color: #2a1e05;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+
+  /* Закрытое окошко */
+  .soon {
+    font-size: 12px;
+    color: var(--muted);
+    border: 1.5px dashed #ffffff30;
+    border-radius: 12px;
+    padding: 6px 10px;
+    letter-spacing: .3px;
+  }
+
+  /* Фото */
+  .box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: reveal .45s ease both;
+    z-index: 2;
+  }
+
+  @keyframes reveal {
+    from { opacity: 0; transform: scale(1.06); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+
+  .caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    line-height: 1.25;
+    color: #fff;
+    background: linear-gradient(to top, rgba(0,0,0,.65), transparent);
+    opacity: 0;
+    transition: opacity .3s ease;
+  }
+
+  .box.opened .caption { opacity: 1; }
+
+  @media (max-width: 420px) {
+    h1 { font-size: 22px; }
+    .grid { gap: 9px; }
+    .box { border-radius: 15px; }
+    .num { width: 22px; height: 22px; font-size: 11px; top: 6px; left: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Адвент-календарь</h1>
+  <div class="subtitle">9 дней до…</div>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<script>
+  // ✏️ Ежедневно меняйте opened: false -> true у нужного дня.
+  // caption — необязательная подпись к фото.
+  const days = [
+    { day: 1, img: "photos/1.jpg", opened: true,  caption: "" },
+    { day: 2, img: "photos/2.jpg", opened: false, caption: "" },
+    { day: 3, img: "photos/3.jpg", opened: false, caption: "" },
+    { day: 4, img: "photos/4.jpg", opened: false, caption: "" },
+    { day: 5, img: "photos/5.jpg", opened: false, caption: "" },
+    { day: 6, img: "photos/6.jpg", opened: false, caption: "" },
+    { day: 7, img: "photos/7.jpg", opened: false, caption: "" },
+    { day: 8, img: "photos/8.jpg", opened: false, caption: "" },
+    { day: 9, img: "photos/9.jpg", opened: false, caption: "" }
+  ];
+
+  const grid = document.getElementById("grid");
+
+  days.forEach(d => {
+    const box = document.createElement("div");
+    box.className = "box" + (d.opened ? " opened" : "");
+
+    const num = document.createElement("div");
+    num.className = "num";
+    num.textContent = d.day;
+    box.appendChild(num);
+
+    if (d.opened) {
+      const img = document.createElement("img");
+      img.src = d.img;
+      img.alt = "День " + d.day;
+      img.onerror = () => {
+        img.remove();
+        const soon = document.createElement("div");
+        soon.className = "soon";
+        soon.textContent = "скоро…";
+        box.appendChild(soon);
+      };
+      box.appendChild(img);
+
+      if (d.caption) {
+        const cap = document.createElement("div");
+        cap.className = "caption";
+        cap.textContent = d.caption;
+        box.appendChild(cap);
+      }
+    } else {
+      const soon = document.createElement("div");
+      soon.className = "soon";
+      soon.textContent = "скоро…";
+      box.appendChild(soon);
+    }
+
+    grid.appendChild(box);
+  });
+</script>
+</body>
+</html>
