@@ -10,6 +10,8 @@
     --bg2: #23263a;
     --card: #2c3049;
     --card-open: #343a5c;
+    --envelope: #3a3f5e;
+    --envelope-flap: #2f3452;
     --accent: #ffcf6e;
     --text: #f2f3ff;
     --muted: #9aa0c3;
@@ -35,21 +37,16 @@
   /* Гирлянда */
   .garland {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    top: 0; left: 0; right: 0;
     display: flex;
     justify-content: space-around;
     padding: 0 10px;
     pointer-events: none;
     z-index: 5;
   }
-
   .light {
-    width: 8px;
-    height: 8px;
+    width: 8px; height: 8px;
     border-radius: 50%;
-    margin-top: 0;
     background: #ffd97a;
     box-shadow: 0 0 10px 2px #ffcf6e, 0 0 24px 6px #ffcf6e66;
     animation: blink 2.2s infinite ease-in-out;
@@ -58,7 +55,6 @@
   .light:nth-child(3n) { animation-delay: .8s; background: #9be7ff; box-shadow: 0 0 10px 2px #9be7ff, 0 0 24px 6px #9be7ff66; }
   .light:nth-child(4n) { animation-delay: 1.2s; }
   .light:nth-child(5n) { animation-delay: 1.6s; }
-
   @keyframes blink {
     0%, 100% { opacity: .45; transform: scale(.9); }
     50% { opacity: 1; transform: scale(1.15); }
@@ -72,18 +68,15 @@
     z-index: 0;
     overflow: hidden;
   }
-
   .snow span {
     position: absolute;
     top: -10px;
-    width: 4px;
-    height: 4px;
+    width: 4px; height: 4px;
     border-radius: 50%;
     background: #ffffffaa;
     filter: blur(.3px);
     animation: fall linear infinite;
   }
-
   @keyframes fall {
     0%   { transform: translateY(-10px) translateX(0); opacity: 0; }
     10%  { opacity: .9; }
@@ -96,14 +89,12 @@
     position: relative;
     z-index: 2;
   }
-
   h1 {
     margin: 0;
     font-size: 26px;
     letter-spacing: .5px;
     font-weight: 800;
   }
-
   .subtitle {
     margin-top: 6px;
     font-size: 14px;
@@ -113,40 +104,74 @@
   .grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+    gap: 14px;
     width: 100%;
     max-width: 560px;
     position: relative;
     z-index: 2;
   }
 
+  /* Окошко-конверт */
   .box {
     position: relative;
-    aspect-ratio: 1 / 1;
-    border-radius: 18px;
-    background: var(--card);
+    aspect-ratio: 4 / 3;
+    border-radius: 10px;
+    background: var(--envelope);
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 8px 24px rgba(0,0,0,.35), inset 0 0 0 1px #ffffff10;
+    box-shadow: 0 8px 22px rgba(0,0,0,.35), inset 0 0 0 1px #ffffff12;
     transition: transform .25s ease, background .25s ease, box-shadow .25s ease;
     -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+  }
+  .box:active { transform: scale(.96); }
+
+  /* Боковые треугольники конверта (создают форму «кармана») */
+  .box::before,
+  .box::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    z-index: 1;
+    opacity: .9;
+    pointer-events: none;
+  }
+  .box::before {
+    left: 0;
+    border-width: 0 0 90px 150px;
+    border-color: transparent transparent var(--envelope-flap) transparent;
+  }
+  .box::after {
+    right: 0;
+    border-width: 0 150px 90px 0;
+    border-color: transparent transparent transparent var(--envelope-flap);
   }
 
-  .box.opened {
-    background: var(--card-open);
-    box-shadow: 0 8px 28px rgba(0,0,0,.4), 0 0 0 1px #ffcf6e55, 0 0 22px #ffcf6e22;
+  /* Клапан конверта */
+  .flap {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 62%;
+    background: linear-gradient(180deg, #3d4264, #343959);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center;
+    transition: transform .5s ease;
+    z-index: 2;
+    box-shadow: 0 4px 10px rgba(0,0,0,.25);
+    pointer-events: none;
   }
-
-  .box.opened:active { transform: scale(.96); }
 
   /* Номер-шарик */
   .num {
     position: absolute;
     top: 8px;
     left: 8px;
-    z-index: 3;
+    z-index: 5;
     width: 26px;
     height: 26px;
     border-radius: 50%;
@@ -159,24 +184,45 @@
     justify-content: center;
     box-shadow: 0 2px 8px rgba(0,0,0,.35);
   }
+  .box.clickable .num { animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+    50% { box-shadow: 0 2px 8px rgba(0,0,0,.35), 0 0 0 4px #ffcf6e33; }
+  }
 
   .soon {
+    position: relative;
+    z-index: 4;
+    margin-top: 28%;
     font-size: 12px;
     color: var(--muted);
     border: 1.5px dashed #ffffff30;
-    border-radius: 12px;
-    padding: 6px 10px;
+    border-radius: 10px;
+    padding: 4px 9px;
     letter-spacing: .3px;
+    background: #00000022;
   }
+
+  /* Открытое окошко: клапан уходит вверх, показывается фото */
+  .box.opened {
+    background: var(--card-open);
+    box-shadow: 0 8px 28px rgba(0,0,0,.4), 0 0 0 1px #ffcf6e55, 0 0 22px #ffcf6e22;
+  }
+  .box.opened .flap {
+    transform: scaleY(-0.18) translateY(-10px);
+    opacity: .35;
+  }
+  .box.opened::before,
+  .box.opened::after { display: none; }
 
   .box img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     animation: reveal .45s ease both;
-    z-index: 2;
+    z-index: 3;
+    cursor: zoom-in;
   }
-
   @keyframes reveal {
     from { opacity: 0; transform: scale(1.06); }
     to   { opacity: 1; transform: scale(1); }
@@ -184,10 +230,8 @@
 
   .caption {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 4;
+    left: 0; right: 0; bottom: 0;
+    z-index: 6;
     padding: 8px 10px;
     font-size: 11.5px;
     line-height: 1.25;
@@ -196,7 +240,6 @@
     opacity: 0;
     transition: opacity .3s ease;
   }
-
   .box.opened .caption { opacity: 1; }
 
   /* Лайтбокс */
@@ -211,9 +254,7 @@
     padding: 20px;
     backdrop-filter: blur(6px);
   }
-
   .lightbox.show { display: flex; }
-
   .lightbox img {
     max-width: 100%;
     max-height: 86vh;
@@ -221,18 +262,14 @@
     box-shadow: 0 20px 60px rgba(0,0,0,.6);
     animation: pop .3s ease both;
   }
-
   @keyframes pop {
     from { opacity: 0; transform: scale(.94); }
     to   { opacity: 1; transform: scale(1); }
   }
-
   .lightbox-close {
     position: absolute;
-    top: 16px;
-    right: 16px;
-    width: 40px;
-    height: 40px;
+    top: 16px; right: 16px;
+    width: 40px; height: 40px;
     border-radius: 50%;
     background: #ffffff22;
     color: #fff;
@@ -247,8 +284,7 @@
 
   @media (max-width: 420px) {
     h1 { font-size: 22px; }
-    .grid { gap: 9px; }
-    .box { border-radius: 15px; }
+    .grid { gap: 10px; }
     .num { width: 22px; height: 22px; font-size: 11px; top: 6px; left: 6px; }
   }
 </style>
@@ -256,7 +292,6 @@
 <body>
 
 <div class="garland" id="garland"></div>
-
 <div class="snow" id="snow"></div>
 
 <header>
@@ -273,21 +308,20 @@
 
 <script>
   // === НАСТРОЙКИ ===
-  const TITLE = "Адвент-календарь";   // Заголовок
-  const SUBTITLE = "9 дней до…";      // Подзаголовок (можно поменять на дату/событие)
+  const TITLE = "Адвент-календарь";
+  const SUBTITLE = "9 дней до…";
 
-  // ✏️ Ежедневно меняйте opened: false -> true у нужного дня.
-  // caption — необязательная подпись к фото.
+  // ✏️ Просто добавляйте фото 2.jpg, 3.jpg ... 9.jpg — код менять не нужно!
   const days = [
-    { day: 1, img: "IMG_5776.jpeg", opened: true,  caption: "" },
-    { day: 2, img: "2.jpg",         opened: false, caption: "" },
-    { day: 3, img: "3.jpg",         opened: false, caption: "" },
-    { day: 4, img: "4.jpg",         opened: false, caption: "" },
-    { day: 5, img: "5.jpg",         opened: false, caption: "" },
-    { day: 6, img: "6.jpg",         opened: false, caption: "" },
-    { day: 7, img: "7.jpg",         opened: false, caption: "" },
-    { day: 8, img: "8.jpg",         opened: false, caption: "" },
-    { day: 9, img: "9.jpg",         opened: false, caption: "" }
+    { day: 1, img: "IMG_5776.jpeg", caption: "" },
+    { day: 2, img: "2.jpg",         caption: "" },
+    { day: 3, img: "3.jpg",         caption: "" },
+    { day: 4, img: "4.jpg",         caption: "" },
+    { day: 5, img: "5.jpg",         caption: "" },
+    { day: 6, img: "6.jpg",         caption: "" },
+    { day: 7, img: "7.jpg",         caption: "" },
+    { day: 8, img: "8.jpg",         caption: "" },
+    { day: 9, img: "9.jpg",         caption: "" }
   ];
 
   // === КОД ===
@@ -302,7 +336,7 @@
     garland.appendChild(l);
   }
 
-  // Снег: 40 снежинок со случайными параметрами
+  // Снег: 40 снежинок
   const snow = document.getElementById("snow");
   for (let i = 0; i < 40; i++) {
     const s = document.createElement("span");
@@ -325,12 +359,10 @@
     lightboxImg.src = src;
     lightbox.classList.add("show");
   }
-
   function closeLightbox() {
     lightbox.classList.remove("show");
     lightboxImg.src = "";
   }
-
   document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
   lightbox.addEventListener("click", (e) => {
     if (e.target === lightbox) closeLightbox();
@@ -338,14 +370,20 @@
 
   days.forEach(d => {
     const box = document.createElement("div");
-    box.className = "box" + (d.opened ? " opened" : "");
+    const openedKey = "advent_opened_" + d.day;
+    const isOpened = localStorage.getItem(openedKey) === "1";
 
-    const num = document.createElement("div");
-    num.className = "num";
-    num.textContent = d.day;
-    box.appendChild(num);
+    box.className = "box clickable" + (isOpened ? " opened" : "");
 
-    if (d.opened) {
+    function renderOpened() {
+      box.innerHTML = "";
+      box.className = "box clickable opened";
+
+      const num = document.createElement("div");
+      num.className = "num";
+      num.textContent = d.day;
+      box.appendChild(num);
+
       const img = document.createElement("img");
       img.src = d.img;
       img.alt = "День " + d.day;
@@ -368,11 +406,29 @@
         cap.textContent = d.caption;
         box.appendChild(cap);
       }
+    }
+
+    if (isOpened) {
+      renderOpened();
     } else {
+      const flap = document.createElement("div");
+      flap.className = "flap";
+      box.appendChild(flap);
+
+      const num = document.createElement("div");
+      num.className = "num";
+      num.textContent = d.day;
+      box.appendChild(num);
+
       const soon = document.createElement("div");
       soon.className = "soon";
       soon.textContent = "скоро…";
       box.appendChild(soon);
+
+      box.addEventListener("click", () => {
+        localStorage.setItem(openedKey, "1");
+        renderOpened();
+      });
     }
 
     grid.appendChild(box);
