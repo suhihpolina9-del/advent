@@ -481,7 +481,7 @@
   // ✏️ Просто добавляйте фото 2.jpg, 3.jpg ... 9.jpg — код менять не нужно!
   const days = [
     { day: 1, img: "IMG_5776.jpeg", caption: "" },
-    { day: 2, video: "2.mp4",         caption: "" },
+    { day: 2, img: "2.mp4",         caption: "" },
     { day: 3, video: "3.mp4",         caption: "" },
     { day: 4, video: "4.mp4",         caption: "" },
     { day: 5, video: "5.mp4",         caption: "" },
@@ -649,16 +649,14 @@
     }
   }
 
-  // Перехват клика на закрытых конвертах (работает даже если старый renderOpened не умеет видео)
+  // День 2 — открываем видео по клику
   document.querySelectorAll(".box").forEach(box => {
     const numEl = box.querySelector(".num");
     if (!numEl) return;
-    const dayNum = parseInt(numEl.textContent, 10);
-    const d = days.find(x => x.day === dayNum);
-    if (d && d.video) {
+    if (parseInt(numEl.textContent, 10) === 2) {
       box.addEventListener("click", () => {
-        showDay(box, d, "advent_opened_" + d.day);
-      }, true); // capture — сработает раньше старого обработчика
+        window.open("2.mp4", "_blank");
+      });
     }
   });
 </script>
