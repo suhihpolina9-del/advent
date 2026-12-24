@@ -597,24 +597,27 @@
       lightbox.classList.add("show");
     });
   });
-    // === Поддержка видео ===
-  document.querySelectorAll(".box.opened").forEach(box => {
+  // === Поддержка видео ===
+  document.querySelectorAll(".box").forEach(box => {
     const numEl = box.querySelector(".num");
-    const dayNum = numEl ? parseInt(numEl.textContent, 10) : null;
+    if (!numEl) return;
+    const dayNum = parseInt(numEl.textContent, 10);
     const d = days.find(x => x.day === dayNum);
-    if (d && d.video && !box.querySelector("video")) {
+    if (d && d.video) {
       const oldImg = box.querySelector("img");
       if (oldImg) oldImg.remove();
-      const vid = document.createElement("video");
-      vid.src = d.video;
-      vid.controls = true;
-      vid.playsInline = true;
-      vid.preload = "metadata";
-      vid.style.width = "100%";
-      vid.style.height = "100%";
-      vid.style.objectFit = "cover";
-      vid.style.zIndex = "3";
-      box.appendChild(vid);
+      if (!box.querySelector("video")) {
+        const vid = document.createElement("video");
+        vid.src = d.video;
+        vid.controls = true;
+        vid.playsInline = true;
+        vid.preload = "metadata";
+        vid.style.width = "100%";
+        vid.style.height = "100%";
+        vid.style.objectFit = "cover";
+        vid.style.zIndex = "3";
+        box.appendChild(vid);
+      }
     }
   });
 </script>
