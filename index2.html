@@ -597,27 +597,68 @@
       lightbox.classList.add("show");
     });
   });
-  // === Поддержка видео ===
+    // === Универсальное открытие (фото или видео) ===
+  function showDay(box, d, openedKey) {
+    localStorage.setItem(openedKey, "1");
+    box.innerHTML = "";
+    box.className = "box clickable opened";
+
+    const num = document.createElement("div");
+    num.className = "num";
+    num.textContent = d.day;
+    box.appendChild(num);
+
+    if (d.video) {
+      const vid = document.createElement("video");
+      vid.src = d.video;
+      vid.controls = true;
+      vid.playsInline = true;
+      vid.preload = "metadata";
+      vid.style.width = "100%";
+      vid.style.height = "100%";
+      vid.style.objectFit = "cover";
+      vid.style.zIndex = "3";
+      box.appendChild(vid);
+    } else {
+      const img = document.createElement("img");
+      img.src = d.img;
+      img.alt = "День " + d.day;
+      img.style.width = "100%";
+      img.style.height = "100%";
+      img.style.objectFit = "cover";
+      img.style.zIndex = "3";
+      img.onerror = () => {
+        img.remove();
+        const soon = document.createElement("div");
+        soon.className = "soon";
+        soon.textContent = "скоро…";
+        box.appendChild(soon);
+      };
+      img.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openLightbox(d.img);
+      });
+      box.appendChild(img);
+    }
+
+    if (d.caption) {
+      const cap = document.createElement("div");
+      cap.className = "caption";
+      cap.textContent = d.caption;
+      box.appendChild(cap);
+    }
+  }
+
+  // Перехват клика на закрытых конвертах (работает даже если старый renderOpened не умеет видео)
   document.querySelectorAll(".box").forEach(box => {
     const numEl = box.querySelector(".num");
     if (!numEl) return;
     const dayNum = parseInt(numEl.textContent, 10);
     const d = days.find(x => x.day === dayNum);
     if (d && d.video) {
-      const oldImg = box.querySelector("img");
-      if (oldImg) oldImg.remove();
-      if (!box.querySelector("video")) {
-        const vid = document.createElement("video");
-        vid.src = d.video;
-        vid.controls = true;
-        vid.playsInline = true;
-        vid.preload = "metadata";
-        vid.style.width = "100%";
-        vid.style.height = "100%";
-        vid.style.objectFit = "cover";
-        vid.style.zIndex = "3";
-        box.appendChild(vid);
-      }
+      box.addEventListener("click", () => {
+        showDay(box, d, "advent_opened_" + d.day);
+      }, true); // capture — сработает раньше старого обработчика
     }
   });
 </script>
