@@ -649,31 +649,32 @@
     }
   }
 
-  // День 2 — открываем видео в модальном окне
+  // Дни 2-9 — открываем видео в модальном окне
   (function() {
     const overlay = document.createElement("div");
     overlay.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;align-items:center;justify-content:center;";
     const vid = document.createElement("video");
-    vid.src = "2.mp4";
     vid.controls = true;
     vid.playsInline = true;
     vid.style.cssText = "max-width:90vw;max-height:80vh;border-radius:8px;";
     overlay.appendChild(vid);
     overlay.addEventListener("click", e => {
-      if (e.target === overlay) { overlay.style.display = "none"; vid.pause(); }
+      if (e.target === overlay) { overlay.style.display = "none"; vid.pause(); vid.src = ""; }
     });
     document.body.appendChild(overlay);
 
     document.querySelectorAll(".box").forEach(box => {
       const numEl = box.querySelector(".num");
       if (!numEl) return;
-      if (parseInt(numEl.textContent, 10) === 2) {
-        box.addEventListener("click", () => {
-          overlay.style.display = "flex";
-          vid.currentTime = 0;
-          vid.play();
-        });
-      }
+      const dayNum = parseInt(numEl.textContent, 10);
+      const d = days.find(x => x.day === dayNum);
+      if (!d || !d.video) return;
+      box.addEventListener("click", () => {
+        vid.src = d.video;
+        overlay.style.display = "flex";
+        vid.currentTime = 0;
+        vid.play();
+      });
     });
   })();
 </script>
