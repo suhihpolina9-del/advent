@@ -657,6 +657,9 @@
     vid.controls = true;
     vid.playsInline = true;
     vid.style.cssText = "max-width:90vw;max-height:80vh;border-radius:8px;";
+    const src = document.createElement("source");
+    src.type = "video/mp4";
+    vid.appendChild(src);
     overlay.appendChild(vid);
     overlay.addEventListener("click", e => {
       if (e.target === overlay) { overlay.style.display = "none"; vid.pause(); vid.src = ""; }
@@ -670,9 +673,9 @@
       const d = days.find(x => x.day === dayNum);
       if (!d || !d.video) return;
       box.addEventListener("click", () => {
-        vid.src = d.video;
+        src.src = d.video;
+        vid.load();
         overlay.style.display = "flex";
-        vid.currentTime = 0;
         vid.play();
       });
     });
