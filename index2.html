@@ -481,7 +481,7 @@
   // ✏️ Просто добавляйте фото 2.jpg, 3.jpg ... 9.jpg — код менять не нужно!
   const days = [
     { day: 1, img: "IMG_5776.jpeg", caption: "" },
-    { day: 2, img: "2.mp4",         caption: "" },
+    { day: 2, video: "2.mp4",       caption: "" },
     { day: 3, video: "3.mp4",         caption: "" },
     { day: 4, video: "4.mp4",         caption: "" },
     { day: 5, video: "5.mp4",         caption: "" },
@@ -649,16 +649,33 @@
     }
   }
 
-  // День 2 — открываем видео по клику
-  document.querySelectorAll(".box").forEach(box => {
-    const numEl = box.querySelector(".num");
-    if (!numEl) return;
-    if (parseInt(numEl.textContent, 10) === 2) {
-      box.addEventListener("click", () => {
-        window.open("2.mp4", "_blank");
-      });
-    }
-  });
+  // День 2 — открываем видео в модальном окне
+  (function() {
+    const overlay = document.createElement("div");
+    overlay.style.cssText = "display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;align-items:center;justify-content:center;";
+    const vid = document.createElement("video");
+    vid.src = "2.mp4";
+    vid.controls = true;
+    vid.playsInline = true;
+    vid.style.cssText = "max-width:90vw;max-height:80vh;border-radius:8px;";
+    overlay.appendChild(vid);
+    overlay.addEventListener("click", e => {
+      if (e.target === overlay) { overlay.style.display = "none"; vid.pause(); }
+    });
+    document.body.appendChild(overlay);
+
+    document.querySelectorAll(".box").forEach(box => {
+      const numEl = box.querySelector(".num");
+      if (!numEl) return;
+      if (parseInt(numEl.textContent, 10) === 2) {
+        box.addEventListener("click", () => {
+          overlay.style.display = "flex";
+          vid.currentTime = 0;
+          vid.play();
+        });
+      }
+    });
+  })();
 </script>
 </body>
 </html>
